@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  picture-frame:
+    image: photoframe:v1
+    container_name: photoframe
+    volumes:
+      - /home/benedikt/Bilder/:/photos:ro
+    working_dir: /app
+    environment:
+      - PORT=8080
+      - TRANSITION_TIME=10
+      - PHOTO_DIRS=/photos
+    restart: unless-stopped

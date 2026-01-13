@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Picture Frame</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #000;
+            overflow: hidden;
+        }
+        .photo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+        .photo.show {
+            opacity: 1;
+        }
+        #loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">Lädt...</div>
+    
+    <img class="photo" id="photo1">
+    <img class="photo" id="photo2">
+
+    <script>
+        // === Einstellungen ===
+        let transitionTime = 10000; // Wird vom Server überschrieben
+        let current = 1;            // Welches Bild ist gerade sichtbar? (1 oder 2)
+        let nextUrl = null;         // URL des nächsten Bildes
+        
+        const photo1 = document.getElementById('photo1');
+        const photo2 = document.getElementById('photo2');
+        const loading = document.getElementById('loading');
+
+        // === Hole Einstellungen vom Server ===
+        async function getConfig() {
+            const res = await fetch('/api/config');
+            const config = await res.json();
+            transitionTime = config.transition_time * 1000;
+            console.log('Config geladen: ' + config.transition_time + ' Sekunden');
+        }
+
+        // === Lade nächstes Bild im Hintergrund ===
+        async function preload() {
+            const res = await fetch('/api/random-photo');
+            const data = await res.json();
+            nextUrl = data.path;
+            
+            // Browser lädt Bild sofort
+            const img = new Image();
+            img.src = nextUrl;
+            
+            console.log('Preloaded: ' + nextUrl);
+        }
+
+        // === Zeige nächstes Bild ===
+        async function show() {
+            if (!nextUrl) await preload();
+
+            const oldPhoto = (current === 1) ? photo1 : photo2;
+            const newPhoto = (current === 1) ? photo2 : photo1;
+
+            newPhoto.src = nextUrl;
+
+            setTimeout(() => {
+                newPhoto.classList.add('show');    // Neues Bild einblenden
+                oldPhoto.classList.remove('show'); // Altes Bild ausblenden
+                
+                current = (current === 1) ? 2 : 1; // Wechsel für nächstes Mal
+                
+                loading.style.display = 'none';    // Ladetext verstecken
+                
+                preload();
+                
+                setTimeout(show, transitionTime);
+            }, 50);
+        }
+
+        // === Start ===
+        getConfig().then(() => {
+            preload().then(show); // Erst laden, dann zeigen
+        });
+    </script>
+</body>
+</html>
