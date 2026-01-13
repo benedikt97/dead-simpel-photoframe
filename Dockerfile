@@ -1,7 +1,8 @@
 FROM alpine:latest
 
-COPY photoframe /
+COPY build/photoframe /usr/local/bin
+COPY templates /templates
 
 EXPOSE 8080
 
-CMD ["/photoframe"]
+CMD ["photoframe"]
