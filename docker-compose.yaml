@@ -5,10 +5,10 @@ services:
     image: photoframe:v1
     container_name: photoframe
     volumes:
-      - /home/benedikt/Bilder/:/photos:ro
+      - /home/benedikt/Bilder/:/photos:ro  # Folders which shall be scanned
     working_dir: /app
     environment:
-      - PORT=8080
-      - TRANSITION_TIME=10
-      - PHOTO_DIRS=/photos
+      - PORT=8080                          # HTTP Server Port
+      - TRANSITION_TIME=10                 # Transition time
+      - PHOTO_DIRS=/photos                 # Scanned folder inside container,.. normally should be left untouched
     restart: unless-stopped
